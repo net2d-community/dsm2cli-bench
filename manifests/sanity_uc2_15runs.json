@@ -1,0 +1,21 @@
+{
+  "manifest_id": "sanity_uc2_15runs",
+  "api_base_url": "http://127.0.0.1:8000",
+  "api_version": "v2",
+  "timeout_seconds": 300,
+  "rounds": 1,
+  "randomize_within_round": true,
+  "seed": 2603,
+  "scenarios": [
+    "cisco_uc2.json",
+    "huawei_uc2.json",
+    "arista_uc2.json"
+  ],
+  "profiles": [
+    "p01_openai.json",
+    "p02_anthropic.json",
+    "p03_gemini.json",
+    "p04_deepseek.json",
+    "p05_xai.json"
+  ]
+}
