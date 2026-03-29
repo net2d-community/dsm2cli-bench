@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: dsm2cli-bench
+Version: 0.1.0
+Summary: Benchmark suite for dsm2cli-based LLM experiments
+Requires-Python: >=3.12
+License-File: LICENSE
+Dynamic: license-file

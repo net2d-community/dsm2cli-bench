@@ -1,0 +1,37 @@
+{
+  "profile_id": "smoke_gemini_3judges",
+  "translator": {
+    "role": "translator",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "params": {
+      "temperature": 0.2
+    }
+  },
+  "judges": [
+    {
+      "role": "judge_openai",
+      "provider": "openai",
+      "model": "gpt-5",
+      "params": {
+        "temperature": 0.0
+      }
+    },
+    {
+      "role": "judge_deepseek",
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "params": {
+        "temperature": 0.0
+      }
+    },
+    {
+      "role": "judge_xai",
+      "provider": "xai",
+      "model": "grok-3",
+      "params": {
+        "temperature": 0.0
+      }
+    }
+  ]
+}

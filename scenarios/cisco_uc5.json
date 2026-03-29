@@ -1,0 +1,28 @@
+{
+  "scenario_id": "cisco_uc5",
+  "device": {
+    "manufacturer": "Cisco",
+    "model": "Nexus 9000v",
+    "platform": "NX-OSv 9.3(14)",
+    "name": "nxos01"
+  },
+  "dsm": {
+    "interface": {
+      "name": "Vlan400",
+      "description": "svi-dualstack experimento",
+      "enabled": true,
+      "ipv4": {
+        "address": "192.168.40.1",
+        "prefix_length": 24
+      },
+      "ipv6": {
+        "address": "2001:db8:400::1",
+        "prefix_length": 64
+      },
+      "vlan": {
+        "vid": 400,
+        "name": "dualstack-users"
+      }
+    }
+  }
+}

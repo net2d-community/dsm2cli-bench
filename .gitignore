@@ -1,12 +1,5 @@
+env_dsm2cli_bench/
+outputs/
 __pycache__/
 *.pyc
-.venv/
-env/
-.env
-.pytest_cache/
-outputs/raw/*
-outputs/aggregated/*
-outputs/tables/*
-!outputs/raw/.gitkeep
-!outputs/aggregated/.gitkeep
-!outputs/tables/.gitkeep
+

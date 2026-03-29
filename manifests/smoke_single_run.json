@@ -1,0 +1,17 @@
+{
+  "manifest_id": "smoke_single_run",
+  "api_base_url": "http://127.0.0.1:8000",
+  "api_version": "v2",
+  "timeout_seconds": 300,
+  "repetitions": 3,
+  "scenarios": [
+    "cisco_uc1.json",
+    "cisco_uc2.json",
+    "cisco_uc3.json",
+    "cisco_uc4.json",
+    "cisco_uc5.json"
+  ],
+  "profiles": [
+    "smoke_gemini_3judges.json"
+  ]
+}
