@@ -1,5 +1,5 @@
 {
-  "manifest_id": "main_1500runs",
+  "manifest_id": "run_wiarc2026",
   "api_base_url": "http://127.0.0.1:8000",
   "api_version": "v2",
   "timeout_seconds": 300,
