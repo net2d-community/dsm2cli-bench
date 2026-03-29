@@ -12,6 +12,7 @@
     "cisco_uc5.json"
   ],
   "profiles": [
-    "smoke_gemini_3judges.json"
+    "smoke_gemini_3judges.json",
+    "smoke_openai_3judges.json"
   ]
 }
