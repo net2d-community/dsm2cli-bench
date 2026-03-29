@@ -1,0 +1,24 @@
+{
+  "scenario_id": "huawei_uc4",
+  "device": {
+    "manufacturer": "Huawei",
+    "model": "S5735-L48T4X-A1",
+    "platform": "VRP 8",
+    "name": "huawei01"
+  },
+  "dsm": {
+    "interface": {
+      "name": "Vlanif300",
+      "description": "svi-ipv6 experimento",
+      "enabled": true,
+      "ipv6": {
+        "address": "2001:db8:300::1",
+        "prefix_length": 64
+      },
+      "vlan": {
+        "vid": 300,
+        "name": "ipv6-users"
+      }
+    }
+  }
+}

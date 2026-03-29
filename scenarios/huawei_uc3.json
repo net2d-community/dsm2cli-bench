@@ -1,0 +1,24 @@
+{
+  "scenario_id": "huawei_uc3",
+  "device": {
+    "manufacturer": "Huawei",
+    "model": "S5735-L48T4X-A1",
+    "platform": "VRP 8",
+    "name": "huawei01"
+  },
+  "dsm": {
+    "interface": {
+      "name": "Vlanif200",
+      "description": "svi-usuarios experimento",
+      "enabled": true,
+      "ipv4": {
+        "address": "192.168.20.1",
+        "prefix_length": 24
+      },
+      "vlan": {
+        "vid": 200,
+        "name": "usuarios"
+      }
+    }
+  }
+}
