@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import random
 import traceback
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -12,7 +13,6 @@ from .client import Dsm2CliBenchClient
 from .models import ManifestSpec, ProfileSpec, RunMeta, RunSummaryRow, ScenarioSpec
 from .storage import ArtifactStorage
 from .summarize import summarize_response, write_summary_csv
-
 
 JsonDict = Dict[str, Any]
 
@@ -28,11 +28,12 @@ def utc_now_stamp() -> str:
 def build_run_name(
     scenario_id: str,
     profile_id: str,
+    round_index: int,
     repetition: int,
     timestamp: str | None = None,
 ) -> str:
     stamp = timestamp or utc_now_stamp()
-    return f"{stamp}__{scenario_id}__{profile_id}__r{repetition}"
+    return f"{stamp}__{scenario_id}__{profile_id}__round{round_index:02d}__r{repetition:02d}"
 
 
 def ensure_parent(path: Path) -> None:
@@ -106,32 +107,20 @@ def resolve_profile_path(project_root: Path, profile_ref: str) -> Path:
 
 
 def load_scenarios(project_root: Path, manifest: ManifestSpec) -> List[ScenarioSpec]:
-    scenarios: List[ScenarioSpec] = []
-    for ref in manifest.scenarios:
-        scenarios.append(ScenarioSpec.from_path(resolve_scenario_path(project_root, ref)))
-    return scenarios
+    return [ScenarioSpec.from_path(resolve_scenario_path(project_root, ref)) for ref in manifest.scenarios]
 
 
 def load_profiles(project_root: Path, manifest: ManifestSpec) -> List[ProfileSpec]:
-    profiles: List[ProfileSpec] = []
-    for ref in manifest.profiles:
-        profiles.append(ProfileSpec.from_path(resolve_profile_path(project_root, ref)))
-    return profiles
+    return [ProfileSpec.from_path(resolve_profile_path(project_root, ref)) for ref in manifest.profiles]
 
 
-def filter_scenarios(
-    scenarios: List[ScenarioSpec],
-    only_scenario: str | None,
-) -> List[ScenarioSpec]:
+def filter_scenarios(scenarios: List[ScenarioSpec], only_scenario: str | None) -> List[ScenarioSpec]:
     if not only_scenario:
         return scenarios
     return [scenario for scenario in scenarios if scenario.scenario_id == only_scenario]
 
 
-def filter_profiles(
-    profiles: List[ProfileSpec],
-    only_profile: str | None,
-) -> List[ProfileSpec]:
+def filter_profiles(profiles: List[ProfileSpec], only_profile: str | None) -> List[ProfileSpec]:
     if not only_profile:
         return profiles
     return [profile for profile in profiles if profile.profile_id == only_profile]
@@ -217,11 +206,13 @@ def execute_one(
     scenario: ScenarioSpec,
     profile: ProfileSpec,
     repetition: int,
+    round_index: int,
 ) -> Tuple[RunMeta, JsonDict, RunSummaryRow, Dict[str, str]]:
     started_at = utc_now_iso()
     run_name = build_run_name(
         scenario_id=scenario.scenario_id,
         profile_id=profile.profile_id,
+        round_index=round_index,
         repetition=repetition,
     )
 
@@ -246,6 +237,7 @@ def execute_one(
         scenario_id=scenario.scenario_id,
         profile_id=profile.profile_id,
         repetition=repetition,
+        round=round_index,
         run_name=run_name,
         started_at=started_at,
         finished_at=finished_at,
@@ -264,6 +256,28 @@ def execute_one(
     return meta, response, row, artifact_paths
 
 
+def build_round_tasks(
+    *,
+    scenarios: List[ScenarioSpec],
+    profiles: List[ProfileSpec],
+    randomize_within_round: bool,
+    base_seed: int | None,
+    round_index: int,
+) -> List[Tuple[ScenarioSpec, ProfileSpec]]:
+    tasks = [(scenario, profile) for scenario in scenarios for profile in profiles]
+
+    if not randomize_within_round:
+        return tasks
+
+    if base_seed is None:
+        random.shuffle(tasks)
+        return tasks
+
+    round_rng = random.Random(base_seed + round_index - 1)
+    round_rng.shuffle(tasks)
+    return tasks
+
+
 def run_manifest(
     *,
     project_root: Path,
@@ -272,67 +286,82 @@ def run_manifest(
     overwrite_global_summary: bool = False,
     only_scenario: str | None = None,
     only_profile: str | None = None,
+    seed_override: int | None = None,
 ) -> List[RunSummaryRow]:
     manifest = load_manifest(project_root, manifest_path)
-    scenarios = load_scenarios(project_root, manifest)
-    profiles = load_profiles(project_root, manifest)
-
-    scenarios = filter_scenarios(scenarios, only_scenario)
-    profiles = filter_profiles(profiles, only_profile)
+    scenarios = filter_scenarios(load_scenarios(project_root, manifest), only_scenario)
+    profiles = filter_profiles(load_profiles(project_root, manifest), only_profile)
 
     if not scenarios:
         raise SystemExit("Nenhum cenário selecionado após aplicar o filtro.")
     if not profiles:
         raise SystemExit("Nenhum perfil selecionado após aplicar o filtro.")
 
+    round_count = manifest.round_count
+    base_seed = seed_override if seed_override is not None else manifest.seed
+
     client = Dsm2CliBenchClient(
         base_url=manifest.api_base_url,
         timeout_s=manifest.timeout_seconds,
         api_version=manifest.api_version,
     )
-
     storage = ArtifactStorage(project_root / "outputs" / "raw")
 
     rows: List[RunSummaryRow] = []
-    total_runs = len(scenarios) * len(profiles) * manifest.repetitions
+    runs_per_round = len(scenarios) * len(profiles)
+    total_runs = runs_per_round * round_count
     current = 0
 
     print(f"Manifest: {manifest.manifest_id}")
-    print(f"Scenarios: {len(scenarios)} | Profiles: {len(profiles)} | Repetitions: {manifest.repetitions}")
+    print(f"Scenarios: {len(scenarios)} | Profiles: {len(profiles)} | Rounds: {round_count}")
+    print(f"Randomize within round: {manifest.randomize_within_round}")
+    if base_seed is not None:
+        print(f"Seed: {base_seed}")
     if only_scenario:
         print(f"Scenario filter: {only_scenario}")
     if only_profile:
         print(f"Profile filter: {only_profile}")
     print(f"Total runs: {total_runs}")
 
-    for repetition in range(1, manifest.repetitions + 1):
-        for scenario in scenarios:
-            for profile in profiles:
-                current += 1
-                print(
-                    f"[{current}/{total_runs}] "
-                    f"scenario={scenario.scenario_id} "
-                    f"profile={profile.profile_id} "
-                    f"rep={repetition}"
-                )
+    for round_index in range(1, round_count + 1):
+        print(f"=== Round {round_index}/{round_count} ===")
+        tasks = build_round_tasks(
+            scenarios=scenarios,
+            profiles=profiles,
+            randomize_within_round=manifest.randomize_within_round,
+            base_seed=base_seed,
+            round_index=round_index,
+        )
 
-                _, _, row, artifact_paths = execute_one(
-                    client=client,
-                    storage=storage,
-                    manifest=manifest,
-                    scenario=scenario,
-                    profile=profile,
-                    repetition=repetition,
-                )
+        for scenario, profile in tasks:
+            current += 1
+            repetition = round_index
 
-                rows.append(row)
+            print(
+                f"[{current}/{total_runs}] "
+                f"round={round_index} "
+                f"scenario={scenario.scenario_id} "
+                f"profile={profile.profile_id}"
+            )
 
-                print(
-                    f"  outcome={row.outcome_class} "
-                    f"final_verdict={row.final_verdict} "
-                    f"favorable_votes={row.favorable_votes}/{row.total_judges}"
-                )
-                print(f"  artifacts={artifact_paths['run_dir']}")
+            _, _, row, artifact_paths = execute_one(
+                client=client,
+                storage=storage,
+                manifest=manifest,
+                scenario=scenario,
+                profile=profile,
+                repetition=repetition,
+                round_index=round_index,
+            )
+
+            rows.append(row)
+
+            print(
+                f"  outcome={row.outcome_class} "
+                f"final_verdict={row.final_verdict} "
+                f"favorable_votes={row.favorable_votes}/{row.total_judges}"
+            )
+            print(f"  artifacts={artifact_paths['run_dir']}")
 
     aggregated_dir = project_root / "outputs" / "aggregated"
     aggregated_dir.mkdir(parents=True, exist_ok=True)
@@ -387,6 +416,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Run only the profile_id specified.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Override manifest seed for round randomization.",
+    )
     return parser.parse_args()
 
 
@@ -407,6 +442,7 @@ def main() -> int:
         overwrite_global_summary=args.overwrite_global_summary,
         only_scenario=args.only_scenario,
         only_profile=args.only_profile,
+        seed_override=args.seed,
     )
 
     correct = sum(1 for row in rows if row.outcome_class == "correct")

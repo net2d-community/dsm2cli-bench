@@ -7,7 +7,6 @@ from typing import Any, Dict, Iterable, List
 
 from .models import RunMeta, RunSummaryRow
 
-
 JsonDict = Dict[str, Any]
 
 
@@ -69,6 +68,7 @@ def summarize_response(meta: RunMeta, response_payload: JsonDict) -> RunSummaryR
         scenario_id=meta.scenario_id,
         profile_id=meta.profile_id,
         repetition=meta.repetition,
+        round=meta.round,
         run_name=meta.run_name,
         schema_version=response_payload.get("schema_version"),
         run_id=run.get("run_id"),
