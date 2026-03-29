@@ -1,0 +1,21 @@
+{
+  "manifest_id": "v03_operational_smoke_cisco",
+  "api_base_url": "http://127.0.0.1:8000",
+  "api_version": "v2",
+  "timeout_seconds": 300,
+  "repetitions": 1,
+  "scenarios": [
+    "cisco_uc1.json",
+    "cisco_uc2.json",
+    "cisco_uc3.json",
+    "cisco_uc4.json",
+    "cisco_uc5.json"
+  ],
+  "profiles": [
+    "p01_openai_v03.json",
+    "p02_anthropic_v03.json",
+    "p03_gemini_v03.json",
+    "p04_deepseek_v03.json",
+    "p05_xai_v03.json"
+  ]
+}
