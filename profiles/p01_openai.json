@@ -1,9 +1,9 @@
 {
-  "profile_id": "p04_deepseek_v03",
+  "profile_id": "p01_openai",
   "translator": {
     "role": "translator",
-    "provider": "deepseek",
-    "model": "deepseek-reasoner",
+    "provider": "openai",
+    "model": "gpt-5",
     "params": {
       "temperature": 0.2
     }
@@ -12,7 +12,7 @@
     {
       "role": "judge_openai",
       "provider": "openai",
-      "model": "gpt-5.4-mini-2026-03-17",
+      "model": "gpt-5-mini",
       "params": {
         "temperature": 0.0
       }
@@ -20,7 +20,7 @@
     {
       "role": "judge_anthropic",
       "provider": "anthropic",
-      "model": "claude-haiku-4-5-20251001",
+      "model": "claude-haiku-4-5",
       "params": {
         "temperature": 0.0
       }
