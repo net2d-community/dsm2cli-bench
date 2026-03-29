@@ -3,7 +3,7 @@
   "api_base_url": "http://127.0.0.1:8000",
   "api_version": "v2",
   "timeout_seconds": 300,
-  "rounds": 20,
+  "rounds": 10,
   "randomize_within_round": true,
   "seed": 2603,
   "scenarios": [

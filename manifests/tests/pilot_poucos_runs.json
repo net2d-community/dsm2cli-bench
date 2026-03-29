@@ -1,5 +1,5 @@
 {
-  "manifest_id": "pilot_75runs",
+  "manifest_id": "pilot_poucos_runs",
   "api_base_url": "http://127.0.0.1:8000",
   "api_version": "v2",
   "timeout_seconds": 300,
@@ -12,10 +12,6 @@
     "arista_uc5.json"
   ],
   "profiles": [
-    "p01_openai.json",
-    "p02_anthropic.json",
-    "p03_gemini.json",
-    "p04_deepseek.json",
     "p05_xai.json"
   ]
 }
