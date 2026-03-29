@@ -1,0 +1,21 @@
+{
+  "scenario_id": "arista_uc1",
+  "device": {
+    "manufacturer": "Arista",
+    "model": "vEOS-lab",
+    "platform": "EOS 4.34",
+    "name": "arista01"
+  },
+  "dsm": {
+    "interface": {
+      "name": "Ethernet2",
+      "description": "host-access experimento",
+      "mode": "access",
+      "enabled": true,
+      "untagged_vlan": {
+        "vid": 20,
+        "name": "experimento"
+      }
+    }
+  }
+}

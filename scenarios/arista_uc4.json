@@ -1,0 +1,24 @@
+{
+  "scenario_id": "arista_uc4",
+  "device": {
+    "manufacturer": "Arista",
+    "model": "vEOS-lab",
+    "platform": "EOS 4.34",
+    "name": "arista01"
+  },
+  "dsm": {
+    "interface": {
+      "name": "Vlan300",
+      "description": "svi-ipv6 experimento",
+      "enabled": true,
+      "ipv6": {
+        "address": "2001:db8:300::1",
+        "prefix_length": 64
+      },
+      "vlan": {
+        "vid": 300,
+        "name": "ipv6-users"
+      }
+    }
+  }
+}

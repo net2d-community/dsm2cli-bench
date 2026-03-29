@@ -1,0 +1,35 @@
+{
+  "scenario_id": "arista_uc2",
+  "device": {
+    "manufacturer": "Arista",
+    "model": "vEOS-lab",
+    "platform": "EOS 4.34",
+    "name": "arista01"
+  },
+  "dsm": {
+    "interface": {
+      "name": "Ethernet3",
+      "description": "uplink-trunk experimento",
+      "mode": "tagged",
+      "enabled": true,
+      "untagged_vlan": {
+        "vid": 20,
+        "name": "experimento"
+      },
+      "tagged_vlans": [
+        {
+          "vid": 10,
+          "name": "usuarios"
+        },
+        {
+          "vid": 20,
+          "name": "experimento"
+        },
+        {
+          "vid": 30,
+          "name": "voip"
+        }
+      ]
+    }
+  }
+}

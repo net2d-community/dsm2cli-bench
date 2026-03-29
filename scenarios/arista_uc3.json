@@ -1,0 +1,24 @@
+{
+  "scenario_id": "arista_uc3",
+  "device": {
+    "manufacturer": "Arista",
+    "model": "vEOS-lab",
+    "platform": "EOS 4.34",
+    "name": "arista01"
+  },
+  "dsm": {
+    "interface": {
+      "name": "Vlan200",
+      "description": "svi-usuarios experimento",
+      "enabled": true,
+      "ipv4": {
+        "address": "192.168.20.1",
+        "prefix_length": 24
+      },
+      "vlan": {
+        "vid": 200,
+        "name": "usuarios"
+      }
+    }
+  }
+}
