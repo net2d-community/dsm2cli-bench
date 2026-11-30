@@ -112,6 +112,10 @@ Example:
 }
 ```
 
+#### Known issue: Huawei platform label
+
+The `device.platform` field of the five Huawei scenarios reads `VRP 8`, but the device model of the same scenarios (`S5735-L48T4X-A1`) runs VRP V200 (VRP 5.x), not VRP 8 (V800, YunShan). The field was sent to the translator and judge models as part of the device metadata in every run of the WIARC 2026 campaign, so it is kept unchanged here to preserve the scenarios exactly as executed; when reusing the scenarios, read `VRP 8` as the VRP V200 release line of the S5735 series.
+
 ### Profiles
 
 Profile files live under `profiles/` and define:
